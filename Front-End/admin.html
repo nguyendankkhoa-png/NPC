@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/styles.css" />
+  <link rel="stylesheet" href="CSS/admin.css" />
+  <title>Breaking Bad - Admin</title>
+</head>
+<body class="bg-light text-dark" data-page-script="JS/admin.js" data-enable-chatbot="false">
+  <nav class="navbar navbar-expand-lg navbar-glass fixed-top" id="navbarTop">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Breaking Bad Builder</a>
+      <button class="navbar-toggler navbar-glass-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navCollapse" aria-controls="navCollapse" aria-expanded="false" aria-label="Toggle navigation">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navCollapse">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a href="index.html" class="navbar-link nav-link">Home</a></li>
+          <li class="nav-item"><a href="dashboard.html" class="navbar-link nav-link">Build PC</a></li>
+          <li class="nav-item"><a href="products.html" class="navbar-link nav-link">Components</a></li>
+          <li class="nav-item"><a href="shopping-cart.html" class="navbar-link nav-link">Cart</a></li>
+          <li class="nav-item ms-lg-2">
+            <span id="welcomeMsg" class="navbar-welcome me-2"></span>
+          </li>
+          <li class="nav-item">
+            <button id="toggleTheme" class="btn btn-glass-theme" title="Toggle theme">
+              <i id="themeIcon" data-lucide="moon"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="background retrowave"></div>
+
+  <main class="admin-page">
+    <section id="adminDeniedFull" class="square-panel admin-denied-full d-none">
+      <h1>Admin Only</h1>
+      <p>Bạn không có quyền truy cập trang này. Vui lòng đăng nhập bằng tài khoản admin.</p>
+      <a class="btn btn-primary" href="index.html">Quay về trang chủ</a>
+    </section>
+
+    <section id="adminShell" class="admin-shell parent d-none">
+      <aside class="square-panel admin-modules-panel div1" aria-label="Admin modules">
+        <div class="admin-panel-intro">
+          <p class="products-kicker">Modules</p>
+          <h2>Control Rack</h2>
+          <p class="admin-panel-copy">Switch between all four management flows without leaving the current workspace.</p>
+        </div>
+
+        <div class="admin-side-nav-clusters" role="tablist" aria-label="Admin panel sections">
+          <section class="admin-side-nav-group" aria-label="Identity Model">
+            <div class="admin-side-nav-group-head">
+              <h3>Identity Model</h3>
+            </div>
+            <div class="admin-side-nav-list">
+              <button class="admin-side-nav-btn is-active" type="button" data-admin-target="usersSection">
+                <span class="admin-side-nav-label">Manage User</span>
+                <span class="admin-side-nav-meta">Accounts, profile fields, permission checks</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="admin-side-nav-group" aria-label="Catalog Model">
+            <div class="admin-side-nav-group-head">
+              <h3>Catalog Model</h3>
+            </div>
+            <div class="admin-side-nav-list">
+              <button class="admin-side-nav-btn" type="button" data-admin-target="productsSection">
+                <span class="admin-side-nav-label">Manage Product</span>
+                <span class="admin-side-nav-meta">Components, stock, price, images</span>
+              </button>
+              <button class="admin-side-nav-btn" type="button" data-admin-target="prebuiltSection">
+                <span class="admin-side-nav-label">Manage Pre-Built</span>
+                <span class="admin-side-nav-meta">Preset PCs, tiers, ordering, parts editor</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="admin-side-nav-group" aria-label="Monitoring Model">
+            <div class="admin-side-nav-group-head">
+              <h3>Monitoring Model</h3>
+            </div>
+            <div class="admin-side-nav-list">
+              <button class="admin-side-nav-btn" type="button" data-admin-target="logsSection">
+                <span class="admin-side-nav-label">View Logs</span>
+                <span class="admin-side-nav-meta">Activity stream, suspicious events, refresh</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="admin-side-nav-group" aria-label="Sales Model">
+            <div class="admin-side-nav-group-head">
+              <h3>Sales Model</h3>
+            </div>
+            <div class="admin-side-nav-list">
+              <button class="admin-side-nav-btn" type="button" data-admin-target="ordersSection">
+                <span class="admin-side-nav-label">View Orders</span>
+                <span class="admin-side-nav-meta">Who ordered, what they bought, payment status</span>
+              </button>
+              <button class="admin-side-nav-btn" type="button" data-admin-target="analyticsSection">
+                <span class="admin-side-nav-label">Data Analyst</span>
+                <span class="admin-side-nav-meta">Revenue, sold units, top products, status breakdown</span>
+              </button>
+              <button class="admin-side-nav-btn" type="button" id="openVoucherGeneratorModalBtn">
+                <span class="admin-side-nav-label">Voucher Model</span>
+                <span class="admin-side-nav-meta">Create vouchers and open voucher manager modal</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div class="admin-module-rail">
+          <span class="admin-module-rail-label">Selected Cluster</span>
+          <strong id="activeModuleGroup">Identity Model</strong>
+          <span class="admin-module-rail-label">Selected Surface</span>
+          <strong id="activeModuleName">Manage User</strong>
+          <p id="activeModuleDescription">Manage accounts, profile details, and role visibility from one place.</p>
+        </div>
+      </aside>
+
+      <section class="square-panel admin-console-panel div3">
+        <div class="admin-console-head">
+          <div>
+            <p class="products-kicker">Management Console</p>
+            <h1>Admin Dashboard</h1>
+            <p class="admin-subtitle">A centralized admin grid: module selector on the left, management console on top, and the active CRUD dashboard on the right.</p>
+          </div>
+          <div class="admin-hero-actions">
+            <a class="btn btn-outline-primary" href="products.html">Products Page</a>
+            <a class="btn btn-outline-primary" href="dashboard.html">Build Dashboard</a>
+          </div>
+        </div>
+
+        <div class="admin-console-stack">
+          <section id="adminAccessPanel" class="admin-access-card admin-access-strip">
+            <div class="admin-console-section-head">
+              <h2>Admin Access</h2>
+              <span class="admin-console-chip">Stored locally</span>
+            </div>
+            <p class="muted-note">Enter the Admin User ID to call routes that require admin privileges. This value is stored in browser storage.</p>
+            <div class="row g-2 align-items-end">
+              <div class="col-lg-8">
+                <label for="adminUserId" class="form-label">Admin User ID (x-user-id)</label>
+                <input id="adminUserId" class="form-control" placeholder="64f..." />
+              </div>
+              <div class="col-lg-4 d-grid">
+                <button id="saveAdminIdBtn" type="button" class="btn btn-success">Save Admin ID</button>
+              </div>
+            </div>
+            <div id="globalStatus" class="status-box" role="status" aria-live="polite"></div>
+          </section>
+
+        </div>
+      </section>
+
+      <section class="admin-stage-panel div2">
+        <section id="adminUnauthorized" class="square-panel admin-unauthorized d-none">
+          <h2>Admin only</h2>
+          <p>You do not have permission to access this page. Please sign in with an admin account.</p>
+          <a class="btn btn-primary" href="index.html">Back to Home</a>
+        </section>
+
+        <section class="admin-workspace" id="adminWorkspace">
+          <div class="admin-stage-head square-panel">
+            <div>
+              <p class="products-kicker">Dashboard Surface</p>
+              <h2 id="stageModuleTitle">Manage Users</h2>
+              <p id="stageModuleDescription" class="admin-stage-copy">Create, update, search, and inspect user records inside the main dashboard area.</p>
+            </div>
+          </div>
+
+          <div class="admin-content-stack">
+      <article class="square-panel admin-panel admin-module is-active" id="usersSection">
+        <div class="panel-head">
+          <h2>Manage User</h2>
+          <button id="reloadUsersBtn" type="button" class="btn btn-outline-primary btn-sm">Reload Users</button>
+        </div>
+
+        <form id="userForm" class="crud-form">
+          <input type="hidden" id="userId" />
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label for="userUsername" class="form-label">Username</label>
+              <input id="userUsername" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+              <label for="userEmail" class="form-label">Email</label>
+              <input id="userEmail" type="email" class="form-control" required />
+            </div>
+            <div class="col-md-6" id="passwordFieldWrap">
+              <label for="userPassword" class="form-label">Password</label>
+              <input id="userPassword" type="password" class="form-control" minlength="6" />
+            </div>
+            <div class="col-md-6">
+              <label for="userFullName" class="form-label">Full Name</label>
+              <input id="userFullName" class="form-control" />
+            </div>
+            <div class="col-md-6">
+              <label for="userDob" class="form-label">Date of Birth</label>
+              <input id="userDob" type="date" class="form-control" />
+            </div>
+            <div class="col-md-6">
+              <label for="userStreet" class="form-label">Street</label>
+              <input id="userStreet" class="form-control" />
+            </div>
+            <div class="col-md-4">
+              <label for="userCity" class="form-label">City</label>
+              <input id="userCity" class="form-control" />
+            </div>
+            <div class="col-md-4">
+              <label for="userState" class="form-label">State</label>
+              <input id="userState" class="form-control" />
+            </div>
+            <div class="col-md-4">
+              <label for="userZip" class="form-label">ZIP</label>
+              <input id="userZip" class="form-control" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="userSubmitBtn" type="submit" class="btn btn-primary">Create User</button>
+            <button id="userResetBtn" type="button" class="btn btn-outline-secondary">Clear</button>
+          </div>
+        </form>
+
+        <div class="toolbar-row">
+          <input id="userSearch" class="form-control" placeholder="Search username, email, full name" />
+        </div>
+
+        <div id="userStatus" class="status-box" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="table table-hover align-middle" id="usersTable">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Full Name</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="square-panel admin-panel admin-module" id="productsSection">
+        <div class="panel-head">
+          <h2>Manage Products</h2>
+          <button id="reloadProductsBtn" type="button" class="btn btn-outline-primary btn-sm">Reload Products</button>
+        </div>
+
+        <form id="productForm" class="crud-form">
+          <input type="hidden" id="productId" />
+          <div class="row g-2">
+            <div class="col-md-4">
+              <label for="productCategory" class="form-label">Category</label>
+              <select id="productCategory" class="form-select" required></select>
+            </div>
+            <div class="col-md-8">
+              <label for="productName" class="form-label">Name</label>
+              <input id="productName" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label for="productBrand" class="form-label">Brand</label>
+              <input id="productBrand" class="form-control" />
+            </div>
+            <div class="col-md-4">
+              <label for="productPrice" class="form-label">Price (VND)</label>
+              <input id="productPrice" type="number" min="0" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label for="productPower" class="form-label">Power (W)</label>
+              <input id="productPower" type="number" min="0" class="form-control" />
+            </div>
+            <div class="col-md-4">
+              <label for="productStock" class="form-label">Stock</label>
+              <input id="productStock" type="number" min="0" class="form-control" />
+            </div>
+            <div class="col-md-8">
+              <label for="productImageFile" class="form-label">Image</label>
+              <input id="productImageFile" type="file" class="form-control" accept="image/*" multiple />
+              <small id="productImageHint" class="form-text text-muted">No file selected. You can choose up to 3 images for View More.</small>
+            </div>
+            <div class="col-md-8">
+              <label for="productHighlights" class="form-label">Highlights (comma separated)</label>
+              <input id="productHighlights" class="form-control" placeholder="DDR5, RGB, PCIe 5.0" />
+            </div>
+            <div class="col-12">
+              <label for="productDescription" class="form-label">Description</label>
+              <textarea id="productDescription" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="productSubmitBtn" type="submit" class="btn btn-primary">Create Product</button>
+            <button id="productResetBtn" type="button" class="btn btn-outline-secondary">Clear</button>
+          </div>
+        </form>
+
+        <div class="toolbar-row grid-2">
+          <select id="productCategoryFilter" class="form-select">
+            <option value="all">All categories</option>
+          </select>
+          <input id="productSearch" class="form-control" placeholder="Search name, brand, description" />
+        </div>
+
+        <div id="productStatus" class="status-box" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="table table-hover align-middle" id="productsTable">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Name</th>
+                <th>Brand</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>xx
+        </div>
+      </article>
+
+      <article class="square-panel admin-panel admin-module" id="prebuiltSection">
+        <div class="panel-head">
+          <h2>Manage Pre-Built PC</h2>
+          <button id="reloadPrebuiltBtn" type="button" class="btn btn-outline-primary btn-sm">Reload Pre-Built</button>
+        </div>
+
+        <form id="prebuiltForm" class="crud-form">
+          <input type="hidden" id="prebuiltId" />
+          <div class="row g-2">
+            <div class="col-md-4">
+              <label for="prebuiltPresetId" class="form-label">Preset ID</label>
+              <input id="prebuiltPresetId" class="form-control" placeholder="overlord" required />
+            </div>
+            <div class="col-md-5">
+              <label for="prebuiltName" class="form-label">Name</label>
+              <input id="prebuiltName" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+              <label for="prebuiltTier" class="form-label">Tier</label>
+              <select id="prebuiltTier" class="form-select">
+                <option value="high">High</option>
+                <option value="mid" selected>Mid</option>
+                <option value="budget">Budget</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label for="prebuiltTagline" class="form-label">Tagline</label>
+              <input id="prebuiltTagline" class="form-control" />
+            </div>
+            <div class="col-md-2">
+              <label for="prebuiltOrder" class="form-label">Order</label>
+              <input id="prebuiltOrder" type="number" class="form-control" min="0" value="0" />
+            </div>
+            <div class="col-md-2">
+              <label for="prebuiltEstimatedPrice" class="form-label">Est. Price</label>
+              <input id="prebuiltEstimatedPrice" class="form-control" placeholder="~50,000,000 VND" />
+            </div>
+            <div class="col-12">
+              <div class="parts-builder-label-row">
+                <label class="form-label mb-0">Parts</label>
+                <button type="button" id="addPartRowBtn" class="btn btn-outline-secondary btn-sm">
+                  <i data-lucide="plus" style="width:13px;height:13px;vertical-align:-2px;"></i> Add Part
+                </button>
+              </div>
+              <div id="partsBuilderRows" class="parts-builder-rows"></div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="prebuiltSubmitBtn" type="submit" class="btn btn-primary">Create Pre-Built</button>
+            <button id="prebuiltResetBtn" type="button" class="btn btn-outline-secondary">Clear</button>
+          </div>
+        </form>
+
+        <div class="toolbar-row">
+          <input id="prebuiltSearch" class="form-control" placeholder="Search preset id, name, tagline" />
+        </div>
+
+        <div id="prebuiltStatus" class="status-box" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="table table-hover align-middle" id="prebuiltTable">
+            <thead>
+              <tr>
+                <th>Preset ID</th>
+                <th>Name</th>
+                <th>Tier</th>
+                <th>Order</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="square-panel admin-panel admin-module logs-panel" id="logsSection">
+        <div class="panel-head">
+          <h2>Log Check</h2>
+          <button id="reloadLogsBtn" type="button" class="btn btn-outline-primary btn-sm">Reload Logs</button>
+          <button id="clearAllLogsBtn" type="button" class="btn btn-outline-danger btn-sm">Clear All Logs</button>
+        </div>
+
+        <div class="toolbar-row logs-toolbar">
+          <input id="logSearch" class="form-control" placeholder="Search user/activity" />
+          <select id="logLimit" class="form-select">
+            <option value="20">20 latest logs</option>
+            <option value="50" selected>50 latest logs</option>
+            <option value="100">100 latest logs</option>
+          </select>
+          <select id="logCategoryFilter" class="form-select">
+            <option value="all" selected>All categories</option>
+            <option value="payment">Payment / MoMo / Order</option>
+            <option value="auth">Auth / Login / Register</option>
+            <option value="system">System / Errors</option>
+          </select>
+          <label class="form-check log-check-option">
+            <input id="logSuspiciousOnly" class="form-check-input" type="checkbox" />
+            <span class="form-check-label">Suspicious only</span>
+          </label>
+          <label class="form-check log-check-option">
+            <input id="logAutoRefresh" class="form-check-input" type="checkbox" />
+            <span class="form-check-label">Auto refresh 10s</span>
+          </label>
+        </div>
+
+        <div id="logStatus" class="status-box" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap logs-table-wrap">
+          <table class="table table-hover align-middle" id="logsTable">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>User</th>
+                <th>Activity</th>
+                <th>Flag</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="square-panel admin-panel admin-module" id="ordersSection">
+        <div class="panel-head">
+          <h2>View Orders</h2>
+          <button id="reloadOrdersBtn" type="button" class="btn btn-outline-primary btn-sm">Reload Orders</button>
+        </div>
+
+        <div class="toolbar-row orders-toolbar">
+          <input id="orderSearch" class="form-control" placeholder="Search customer, email, order info, item" />
+          <select id="orderStatusFilter" class="form-select">
+            <option value="all" selected>All status</option>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <select id="orderSourceFilter" class="form-select">
+            <option value="all" selected>All sources</option>
+            <option value="cart">Cart</option>
+            <option value="build">Build</option>
+          </select>
+        </div>
+
+        <div id="orderStatus" class="status-box" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="table table-hover align-middle" id="ordersTable">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Customer</th>
+                <th>Source</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <section class="order-detail-panel" id="orderDetailPanel">
+          <div class="panel-head">
+            <h3>Order Detail</h3>
+          </div>
+          <div id="orderDetailContent" class="order-detail-empty">Select an order to view customer details.</div>
+        </section>
+      </article>
+
+      <article class="square-panel admin-panel admin-module" id="analyticsSection">
+        <div class="panel-head">
+          <h2>Data Analyst</h2>
+          <button id="reloadAnalyticsBtn" type="button" class="btn btn-outline-primary btn-sm">Recompute</button>
+        </div>
+
+        <div class="analytics-kpi-grid">
+          <article class="analytics-kpi-card">
+            <strong id="analyticsRevenueValue">0 VND</strong>
+            <p>Total paid revenue</p>
+          </article>
+          <article class="analytics-kpi-card">
+            <strong id="analyticsOrderCount">0</strong>
+            <p>Paid orders</p>
+          </article>
+          <article class="analytics-kpi-card">
+            <strong id="analyticsUnitsSold">0</strong>
+            <p>Units sold</p>
+          </article>
+          <article class="analytics-kpi-card">
+            <strong id="analyticsAverageOrder">0 VND</strong>
+            <p>Average order value</p>
+          </article>
+        </div>
+
+        <div class="analytics-panels">
+          <section class="crud-form">
+            <div class="panel-head">
+              <h3>Top Sold Items</h3>
+            </div>
+            <div id="analyticsTopItems" class="analytics-list"></div>
+          </section>
+
+          <section class="crud-form">
+            <div class="panel-head">
+              <h3>Revenue By Status</h3>
+            </div>
+            <div id="analyticsByStatus" class="analytics-list"></div>
+          </section>
+        </div>
+      </article>
+
+      </div>
+        </section>
+    </section>
+
+    <div class="modal fade" id="voucherGeneratorModal" tabindex="-1" aria-labelledby="voucherGeneratorLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="voucherGeneratorLabel">Voucher Generator</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <section class="crud-form mb-3">
+              <div class="panel-head">
+                <h3>Create Voucher</h3>
+                <button id="reloadVouchersBtn" type="button" class="btn btn-outline-primary btn-sm">Reload Vouchers</button>
+              </div>
+              <form id="voucherForm" class="row g-2">
+                <div class="col-md-3">
+                  <label for="voucherCode" class="form-label">Voucher Code (optional)</label>
+                  <input id="voucherCode" class="form-control" placeholder="AUTO if empty" />
+                </div>
+                <div class="col-md-2">
+                  <label for="voucherDiscountPercent" class="form-label">Discount %</label>
+                  <input id="voucherDiscountPercent" type="number" min="1" max="100" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                  <label for="voucherMaxDiscount" class="form-label">Max Discount (VND)</label>
+                  <input id="voucherMaxDiscount" type="number" min="0" class="form-control" required />
+                </div>
+                <div class="col-md-2">
+                  <label for="voucherMaxUses" class="form-label">Max Uses (0 = unlimited)</label>
+                  <input id="voucherMaxUses" type="number" min="0" class="form-control" value="0" />
+                </div>
+                <div class="col-md-2">
+                  <label for="voucherExpiresAt" class="form-label">Expires At</label>
+                  <input id="voucherExpiresAt" type="datetime-local" class="form-control" />
+                </div>
+                <div class="col-12">
+                  <button id="voucherSubmitBtn" type="submit" class="btn btn-primary">Generate Voucher</button>
+                </div>
+              </form>
+              <div id="voucherAdminStatus" class="status-box" role="status" aria-live="polite"></div>
+
+              <div class="table-wrap mt-2">
+                <table class="table table-hover align-middle" id="vouchersTable">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Discount</th>
+                      <th>Max Discount</th>
+                      <th>Uses</th>
+                      <th>Categories</th>
+                      <th>Expires</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="manageVoucherModal" tabindex="-1" aria-labelledby="manageVoucherLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="manageVoucherLabel">Manage Voucher</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="voucherEditForm" class="row g-2">
+              <input type="hidden" id="voucherEditId" />
+              <div class="col-md-6">
+                <label for="voucherEditCode" class="form-label">Code</label>
+                <input id="voucherEditCode" type="text" class="form-control" disabled />
+              </div>
+              <div class="col-md-3">
+                <label for="voucherEditDiscountPercent" class="form-label">Discount %</label>
+                <input id="voucherEditDiscountPercent" type="number" min="1" max="100" class="form-control" required />
+              </div>
+              <div class="col-md-3">
+                <label for="voucherEditMaxDiscount" class="form-label">Max Discount (VND)</label>
+                <input id="voucherEditMaxDiscount" type="number" min="0" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="voucherEditMaxUses" class="form-label">Max Uses (0 = unlimited)</label>
+                <input id="voucherEditMaxUses" type="number" min="0" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label for="voucherEditExpiresAt" class="form-label">Expires At</label>
+                <input id="voucherEditExpiresAt" type="datetime-local" class="form-control" />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Applicable Categories (empty = all)</label>
+                <div class="category-checkboxes">
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="case" id="voucherCat_case" />
+                    <label class="form-check-label" for="voucherCat_case">Case</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="cpu" id="voucherCat_cpu" />
+                    <label class="form-check-label" for="voucherCat_cpu">CPU</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="motherboard" id="voucherCat_mb" />
+                    <label class="form-check-label" for="voucherCat_mb">Motherboard</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="gpu" id="voucherCat_gpu" />
+                    <label class="form-check-label" for="voucherCat_gpu">GPU</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="ram" id="voucherCat_ram" />
+                    <label class="form-check-label" for="voucherCat_ram">RAM</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="storage" id="voucherCat_storage" />
+                    <label class="form-check-label" for="voucherCat_storage">Storage</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="psu" id="voucherCat_psu" />
+                    <label class="form-check-label" for="voucherCat_psu">PSU</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="cooler" id="voucherCat_cooler" />
+                    <label class="form-check-label" for="voucherCat_cooler">Cooler</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input voucher-category-check" type="checkbox" value="fan" id="voucherCat_fan" />
+                    <label class="form-check-label" for="voucherCat_fan">Fan</label>
+                  </div>
+                </div>
+              </div>
+            </form>
+            <div id="voucherEditStatus" class="status-box mt-2" role="status" aria-live="polite"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button id="voucherSaveBtn" type="button" class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="floating-menu">
+    <a href="index.html" class="menu-item">
+      <i data-lucide="home"></i>
+      <span class="label">Home</span>
+    </a>
+    <a href="dashboard.html" class="menu-item">
+      <i data-lucide="pencil-ruler"></i>
+      <span class="label">Build PC</span>
+    </a>
+    <a href="products.html" class="menu-item" id="componentsMenuTrigger">
+      <i data-lucide="cpu"></i>
+      <span class="label">Components</span>
+    </a>
+    <a href="shopping-cart.html" class="menu-item">
+      <i data-lucide="shopping-cart"></i>
+      <span class="label">Cart</span>
+    </a>
+    <div class="account-wrapper">
+      <a href="#" class="menu-item">
+        <i data-lucide="user"></i>
+        <span class="label">Account</span>
+      </a>
+      <div class="account-dropdown">
+        <a href="#" onclick="goToAccount(event)">Account Info</a>
+        <a href="#" onclick="logout()">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="JS/common-page-loader.js"></script>
+</body>
+</html>

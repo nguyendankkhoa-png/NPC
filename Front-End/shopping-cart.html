@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/styles.css" />
+  <title>Breaking Bad Builder - Shopping Cart</title>
+</head>
+<body class="bg-light text-dark" data-page-script="JS/shopping-cart.js">
+  <nav class="navbar navbar-expand-lg navbar-glass fixed-top" id="navbarTop">
+    <div class="container">
+      <a class="navbar-brand navbar-home-btn" href="index.html" aria-label="Go to homepage">
+        <i data-lucide="house"></i>
+      </a>
+      <button class="navbar-toggler navbar-glass-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navCollapse" aria-controls="navCollapse" aria-expanded="false" aria-label="Toggle navigation">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navCollapse">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a href="index.html" class="navbar-link nav-link">Home</a></li>
+          <li class="nav-item"><a href="dashboard.html" class="navbar-link nav-link">Build PC</a></li>
+          <li class="nav-item"><a href="products.html" class="navbar-link nav-link">Components</a></li>
+          <li class="nav-item"><a href="shopping-cart.html" class="navbar-link nav-link">Cart</a></li>
+          <li class="nav-item ms-lg-2">
+            <span id="welcomeMsg" class="navbar-welcome me-2"></span>
+          </li>
+          <li class="nav-item">
+            <button id="toggleTheme" class="btn btn-glass-theme" title="Toggle theme">
+              <i id="themeIcon" data-lucide="moon"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="background retrowave"></div>
+
+  <main class="cart-page">
+    <section class="cart-hero">
+      <p class="cart-kicker">Shopping Cart</p>
+      <h1>Your Build Components</h1>
+      <p>Review quantities and checkout securely with MoMo.</p>
+    </section>
+
+    <section class="cart-layout">
+      <div class="cart-items square-panel">
+        <div class="cart-items-header">
+          <h2>Items</h2>
+          <button id="clearCartBtn" class="btn btn-sm btn-outline-danger">Clear Cart</button>
+        </div>
+        <div id="cartItemsContainer" class="cart-items-container"></div>
+      </div>
+
+      <aside class="cart-summary square-panel">
+        <h2>Order Summary</h2>
+        <div class="summary-row">
+          <span>Total Items</span>
+          <strong id="summaryItems">0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong id="summarySubtotal">0 VND</strong>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <strong id="summaryShipping">0 VND</strong>
+        </div>
+        <div class="summary-row">
+          <span>Voucher Discount</span>
+          <strong id="summaryDiscount">-0 VND</strong>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <strong id="summaryTotal">0 VND</strong>
+        </div>
+
+        <div class="voucher-input-wrap mt-3">
+          <label for="voucherCodeInput" class="form-label mb-1">Apply Voucher</label>
+          <div class="input-group">
+            <input id="voucherCodeInput" class="form-control" placeholder="Enter voucher code" autocomplete="off" />
+            <button id="applyVoucherBtn" type="button" class="btn btn-outline-secondary">Apply</button>
+          </div>
+          <small id="voucherStatus" class="voucher-status-text" role="status" aria-live="polite"></small>
+        </div>
+
+        <button id="checkoutCartBtn" class="btn w-100 mt-3 checkout-momo-btn">
+          <span>Checkout with MoMo</span>
+          <span class="momo-logo-badge" aria-hidden="true">
+            <img src="Assets/Logo/MOMO-Logo-App-6262c3743a290ef02396a24ea2b66c35.png" alt="MoMo" class="momo-logo-image" />
+          </span>
+        </button>
+        <a href="products.html" class="btn btn-outline-primary w-100 mt-2">Continue Shopping</a>
+      </aside>
+    </section>
+  </main>
+
+  <div class="floating-menu">
+    <a href="index.html" class="menu-item">
+      <i data-lucide="home"></i>
+      <span class="label">Home</span>
+    </a>
+    <a href="dashboard.html" class="menu-item">
+      <i data-lucide="pencil-ruler"></i>
+      <span class="label">Build PC</span>
+    </a>
+    <a href="products.html" class="menu-item" id="componentsMenuTrigger">
+      <i data-lucide="cpu"></i>
+      <span class="label">Components</span>
+    </a>
+    <a href="shopping-cart.html" class="menu-item">
+      <i data-lucide="shopping-cart"></i>
+      <span class="label">Cart</span>
+    </a>
+    <div class="account-wrapper">
+      <a href="#" class="menu-item">
+        <i data-lucide="user"></i>
+        <span class="label">Account</span>
+      </a>
+      <div class="account-dropdown">
+        <a href="#" onclick="goToAccount(event)">Account Info</a>
+        <a href="#" onclick="logout()">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shipping Address Modal -->
+  <div id="addressModal" class="modal fade" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Shipping Address</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="addressFlow" class="address-flow">
+            <!-- Will be populated by JS -->
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="confirmAddressBtn" class="btn btn-primary">Confirm & Proceed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="JS/common-page-loader.js"></script>
+</body>
+</html>
